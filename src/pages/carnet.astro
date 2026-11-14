@@ -9,25 +9,75 @@ import Layout from '../layouts/Layout.astro';
   <div class="min-h-[80vh] flex flex-col items-center justify-center px-4 bg-slate-50 py-12">
     
     <div id="login-section" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 max-w-md w-full">
-      <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-brand-blue mb-2">El teu Carnet Digital</h1>
-        <p class="text-slate-600">Introdueix les teves dades per generar i descarregar el teu carnet de l'AFA.</p>
+      <!-- Pas 1: Formulari inicial de DNI i correu -->
+      <div id="initial-step">
+        <div class="text-center mb-8">
+          <h1 class="text-3xl font-bold text-brand-blue mb-2">El teu Carnet Digital</h1>
+          <p class="text-slate-600">Introdueix les teves dades per generar i descarregar el teu carnet de l'AFA.</p>
+        </div>
+
+        <form id="carnet-form" class="space-y-5">
+          <div>
+            <label for="dni" class="block text-sm font-medium text-slate-700 mb-1">DNI (amb lletra)</label>
+            <input type="text" id="dni" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-light focus:border-brand-light outline-none" placeholder="Ex: 12345678A" />
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Correu electrònic</label>
+            <input type="email" id="email" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-light focus:border-brand-light outline-none" placeholder="correu@exemple.com" />
+          </div>
+          <button type="submit" id="submit-btn" class="w-full bg-brand-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-brand-blue/90 transition shadow-sm flex justify-center items-center gap-2">
+            <span>Generar Carnet</span>
+          </button>
+          <p id="error-msg" class="text-red-500 text-sm text-center hidden mt-2"></p>
+        </form>
       </div>
 
-      <form id="carnet-form" class="space-y-5">
-        <div>
-          <label for="dni" class="block text-sm font-medium text-slate-700 mb-1">DNI (amb lletra)</label>
-          <input type="text" id="dni" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-light focus:border-brand-light outline-none" placeholder="Ex: 12345678A" />
+      <!-- Pas 2: Verificació de codi OTP si el correu estava buit a la base de dades -->
+      <div id="otp-step" class="hidden">
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
+            ✉️
+          </div>
+          <h2 class="text-2xl font-bold text-brand-blue mb-2">Validació de Correu</h2>
+          <p class="text-slate-600 text-sm">
+            Hem detectat que no teníem el teu correu registrat com a membre. T'hem enviat un codi de 6 xifres a <strong id="otp-email-display" class="text-slate-800 break-all"></strong> per confirmar-lo i activar el teu carnet.
+          </p>
         </div>
-        <div>
-          <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Correu electrònic</label>
-          <input type="email" id="email" required class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-brand-light focus:border-brand-light outline-none" placeholder="correu@exemple.com" />
-        </div>
-        <button type="submit" id="submit-btn" class="w-full bg-brand-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-brand-blue/90 transition shadow-sm flex justify-center items-center gap-2">
-          <span>Generar Carnet</span>
-        </button>
-        <p id="error-msg" class="text-red-500 text-sm text-center hidden mt-2"></p>
-      </form>
+
+        <form id="otp-form" class="space-y-5">
+          <div>
+            <label for="otp-code" class="block text-sm font-medium text-slate-700 mb-1 text-center">Codi de verificació (6 xifres)</label>
+            <input 
+              type="text" 
+              id="otp-code" 
+              required 
+              maxlength="6" 
+              inputmode="numeric" 
+              pattern="[0-9]{6}" 
+              class="w-full px-4 py-3 text-center text-3xl font-mono tracking-[0.4em] font-bold border-2 border-brand-light/60 rounded-xl focus:ring-2 focus:ring-brand-light focus:border-brand-light outline-none bg-slate-50" 
+              placeholder="000000" 
+              autocomplete="one-time-code"
+            />
+            <p class="text-xs text-slate-400 text-center mt-1.5">Revisa també la teva carpeta de correu brossa (Spam).</p>
+          </div>
+
+          <button type="submit" id="otp-submit-btn" class="w-full bg-brand-blue text-white font-bold py-3 px-4 rounded-lg hover:bg-brand-blue/90 transition shadow-sm flex justify-center items-center gap-2">
+            <span>Confirmar i Descarregar Carnet</span>
+          </button>
+          
+          <p id="otp-error-msg" class="text-red-500 text-sm text-center hidden mt-2"></p>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-sm">
+            <button type="button" id="otp-back-btn" class="text-slate-500 hover:text-slate-700 transition font-medium">
+              ← Modificar dades
+            </button>
+            <button type="button" id="otp-resend-btn" class="text-brand-light hover:underline font-medium">
+              Reenviar codi
+            </button>
+          </div>
+        </form>
+      </div>
+
     </div>
 
     <div id="result-section" class="hidden flex-col items-center max-w-sm w-full">
@@ -130,59 +180,92 @@ import Layout from '../layouts/Layout.astro';
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      // Elements Pas 1
       const form = document.getElementById('carnet-form');
       const submitBtn = document.getElementById('submit-btn');
       const errorMsg = document.getElementById('error-msg');
-      
+      const dniInput = document.getElementById('dni');
+      const emailInput = document.getElementById('email');
+
+      // Elements Pas 2 (OTP)
+      const initialStep = document.getElementById('initial-step');
+      const otpStep = document.getElementById('otp-step');
+      const otpForm = document.getElementById('otp-form');
+      const otpCodeInput = document.getElementById('otp-code');
+      const otpSubmitBtn = document.getElementById('otp-submit-btn');
+      const otpErrorMsg = document.getElementById('otp-error-msg');
+      const otpEmailDisplay = document.getElementById('otp-email-display');
+      const otpBackBtn = document.getElementById('otp-back-btn');
+      const otpResendBtn = document.getElementById('otp-resend-btn');
+
+      // Elements Seccions i Resultat
       const loginSection = document.getElementById('login-section');
       const resultSection = document.getElementById('result-section');
-      
       const qrImage = document.getElementById('qr-image');
       const cardNames = document.getElementById('card-names');
       const cardId = document.getElementById('card-id');
       const downloadBtn = document.getElementById('download-btn');
 
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      // Estat de la verificació en curs
+      let currentChallengeToken = null;
+      let lastDni = '';
+      let lastEmail = '';
+
+      function renderCarnet(data) {
+        const validationUrl = `${window.location.origin}/validar?id=${encodeURIComponent(data.codi)}`;
         
-        const dni = document.getElementById('dni').value;
-        const email = document.getElementById('email').value;
-        
+        // Creem un DataURL pur (Base64) amb la llibreria QR local
+        QRCode.toDataURL(validationUrl, {
+          width: 180,
+          margin: 1,
+          color: {
+            dark: '#000000',
+            light: '#ffffff'
+          }
+        }, function (error, url) {
+          if (error) console.error("Error generant QR:", error);
+          
+          qrImage.src = url;
+          cardId.textContent = data.codi;
+          cardNames.innerHTML = (data.titulars || []).map(nom => `<li>${nom}</li>`).join('');
+          
+          loginSection.classList.add('hidden');
+          resultSection.classList.remove('hidden');
+          resultSection.classList.add('flex');
+        });
+      }
+
+      // Sol·licitud inicial (Pas 1)
+      async function peticioGenerarCarnet(dni, email) {
         errorMsg.classList.add('hidden');
-        submitBtn.innerHTML = 'Generant...';
+        submitBtn.innerHTML = 'Comprovant...';
         submitBtn.disabled = true;
 
         try {
-          const response = await fetch(`/.netlify/functions/descarregar-carnet?dni=${encodeURIComponent(dni)}&email=${encodeURIComponent(email)}`);
+          const response = await fetch('/.netlify/functions/descarregar-carnet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dni, email })
+          });
           const data = await response.json();
           
           if (response.ok && data.valid) {
+            // Cas 1: El membre ja tenia correu i ha coincidit -> Carnet immediat
+            renderCarnet(data);
+          } else if (response.ok && data.needsVerification) {
+            // Cas 2: El membre no tenia correu registrat -> Passar al pas d'OTP
+            currentChallengeToken = data.challengeToken;
+            lastDni = dni;
+            lastEmail = email;
+            otpEmailDisplay.textContent = email;
             
-            const validationUrl = `${window.location.origin}/validar?id=${encodeURIComponent(data.codi)}`;
-            
-            // Creem un DataURL pur (Base64) amb la llibreria QR local
-            // Això soluciona el problema de clonació del Canvas de Safari
-            QRCode.toDataURL(validationUrl, {
-              width: 180,
-              margin: 1,
-              color: {
-                dark: '#000000',
-                light: '#ffffff'
-              }
-            }, function (error, url) {
-              if (error) console.error("Error generant QR:", error);
-              
-              qrImage.src = url; // Injectem el Base64 directament a l'IMG
-              cardId.textContent = data.codi;
-              cardNames.innerHTML = data.titulars.map(nom => `<li>${nom}</li>`).join('');
-              
-              loginSection.classList.add('hidden');
-              resultSection.classList.remove('hidden');
-              resultSection.classList.add('flex');
-            });
-            
+            initialStep.classList.add('hidden');
+            otpStep.classList.remove('hidden');
+            otpErrorMsg.classList.add('hidden');
+            otpCodeInput.value = '';
+            otpCodeInput.focus();
           } else {
-            errorMsg.textContent = data.error || "Dades incorrectes. Revisa el teu DNI i Correu.";
+            errorMsg.textContent = data.error || "DNI o Correu incorrectes.";
             errorMsg.classList.remove('hidden');
           }
         } catch (error) {
@@ -193,9 +276,104 @@ import Layout from '../layouts/Layout.astro';
           submitBtn.innerHTML = 'Generar Carnet';
           submitBtn.disabled = false;
         }
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const dni = dniInput.value.trim();
+        const email = emailInput.value.trim();
+        await peticioGenerarCarnet(dni, email);
       });
 
-      
+      // Verificació del Codi OTP (Pas 2)
+      otpForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = otpCodeInput.value.trim();
+        
+        if (code.length !== 6) {
+          otpErrorMsg.textContent = "El codi ha de tenir exactament 6 dígits.";
+          otpErrorMsg.classList.remove('hidden');
+          return;
+        }
+
+        otpErrorMsg.classList.add('hidden');
+        otpSubmitBtn.innerHTML = 'Verificant i registrant...';
+        otpSubmitBtn.disabled = true;
+
+        try {
+          const response = await fetch('/.netlify/functions/descarregar-carnet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'verify-and-register',
+              challengeToken: currentChallengeToken,
+              otpCode: code
+            })
+          });
+
+          const data = await response.json();
+
+          if (response.ok && data.valid) {
+            renderCarnet(data);
+          } else {
+            otpErrorMsg.textContent = data.error || "Codi incorrecte o caducat.";
+            otpErrorMsg.classList.remove('hidden');
+          }
+        } catch (err) {
+          console.error(err);
+          otpErrorMsg.textContent = "Error de connexió en validar el codi.";
+          otpErrorMsg.classList.remove('hidden');
+        } finally {
+          otpSubmitBtn.innerHTML = 'Confirmar i Descarregar Carnet';
+          otpSubmitBtn.disabled = false;
+        }
+      });
+
+      // Tornar al pas 1 des del formulari OTP
+      otpBackBtn.addEventListener('click', () => {
+        otpStep.classList.add('hidden');
+        initialStep.classList.remove('hidden');
+        errorMsg.classList.add('hidden');
+      });
+
+      // Reenviar codi OTP
+      otpResendBtn.addEventListener('click', async () => {
+        if (!lastDni || !lastEmail) return;
+        const originalText = otpResendBtn.innerHTML;
+        otpResendBtn.innerHTML = 'Reenviant...';
+        otpResendBtn.disabled = true;
+        
+        try {
+          const response = await fetch('/.netlify/functions/descarregar-carnet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dni: lastDni, email: lastEmail })
+          });
+          const data = await response.json();
+          if (response.ok && data.needsVerification) {
+            currentChallengeToken = data.challengeToken;
+            otpErrorMsg.classList.remove('hidden');
+            otpErrorMsg.className = "text-green-600 text-sm text-center mt-2";
+            otpErrorMsg.textContent = "Codi reenviat correctament al teu correu.";
+            setTimeout(() => {
+              otpErrorMsg.className = "text-red-500 text-sm text-center hidden mt-2";
+            }, 5000);
+          } else {
+            otpErrorMsg.className = "text-red-500 text-sm text-center mt-2";
+            otpErrorMsg.textContent = data.error || "No s'ha pogut reenviar el codi.";
+            otpErrorMsg.classList.remove('hidden');
+          }
+        } catch (e) {
+          otpErrorMsg.className = "text-red-500 text-sm text-center mt-2";
+          otpErrorMsg.textContent = "Error de connexió.";
+          otpErrorMsg.classList.remove('hidden');
+        } finally {
+          otpResendBtn.innerHTML = originalText;
+          otpResendBtn.disabled = false;
+        }
+      });
+
+      // Wallet Wallet button
       const walletBtn = document.getElementById('wallet-btn');
       const walletErrorMsg = document.getElementById('wallet-error-msg');
 
@@ -207,7 +385,6 @@ import Layout from '../layouts/Layout.astro';
           walletErrorMsg.classList.add('hidden');
           
           try {
-             // Recuperem els noms dels lis
              const nomsTitulars = Array.from(cardNames.querySelectorAll('li')).map(li => li.textContent);
              const codiGenerat = cardId.textContent;
              
@@ -237,6 +414,7 @@ import Layout from '../layouts/Layout.astro';
         });
       }
 
+      // Download PNG button
       downloadBtn.addEventListener('click', () => {
         const cardElement = document.getElementById('carnet-card');
         const originalText = downloadBtn.innerHTML;

@@ -2,6 +2,58 @@ function doPost(e) {
   // Inicialitzar
   var sheet = SpreadsheetApp.getActiveSpreadsheet();
   var payload = JSON.parse(e.postData.contents);
+
+  // ACCIÓ: Actualitzar correu electrònic d'un membre (Membre 1 o Membre 2)
+  if (payload.action === "updateMemberEmail") {
+    var tabName = payload.tabName || "Any Actual";
+    var currentSheet = sheet.getSheetByName(tabName) || sheet.getSheetByName("Socis") || sheet.getSheets()[0];
+    var lastRow = currentSheet.getLastRow();
+    if (lastRow < 2) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Full sense dades" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var codi = String(payload.codi || "").trim().toUpperCase();
+    var dni = String(payload.dni || "").trim().toLowerCase();
+    var email = String(payload.email || "").trim().toLowerCase();
+    var memberIndex = Number(payload.memberIndex) || 1;
+
+    // Llegim les columnes A a G a partir de la fila 2
+    var data = currentSheet.getRange(2, 1, lastRow - 1, 7).getValues();
+    var updated = false;
+
+    for (var i = 0; i < data.length; i++) {
+      var rowCodi = String(data[i][0] || "").trim().toUpperCase();
+      var dni1 = String(data[i][2] || "").trim().toLowerCase();
+      var dni2 = String(data[i][5] || "").trim().toLowerCase();
+
+      var match = false;
+      if (codi && rowCodi === codi) {
+        match = true;
+      } else if (dni && (dni1 === dni || dni2 === dni)) {
+        match = true;
+      }
+
+      if (match) {
+        var rowIndex = i + 2; // Offset perquè la fila 1 són capçaleres
+        // Columna D (índex 4) per al Membre 1, Columna G (índex 7) per al Membre 2
+        var colIndex = (memberIndex === 2) ? 7 : 4;
+
+        currentSheet.getRange(rowIndex, colIndex).setValue(email);
+        updated = true;
+        break;
+      }
+    }
+
+    if (updated) {
+      return ContentService.createTextOutput(JSON.stringify({ status: "success", updated: true }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } else {
+      return ContentService.createTextOutput(JSON.stringify({ status: "error", message: "Membre no trobat al full" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
   var formName = payload.formName || "Formulari General";
   var dades = payload.dades || {};
   var totalPagat = payload.totalPagat || "0";
