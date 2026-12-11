@@ -383,8 +383,12 @@ const comercos: Comerc[] = [
       let currentChallengeToken = null;
       let lastDni = '';
       let lastEmail = '';
+      let currentCodi = '';
+      let currentTitulars = [];
 
       function renderCarnet(data) {
+        currentCodi = data.codi || '';
+        currentTitulars = data.titulars || [];
         const validationUrl = `${window.location.origin}/validar?id=${encodeURIComponent(data.codi)}`;
         
         // Creem un DataURL pur (Base64) amb la llibreria QR local
@@ -400,7 +404,7 @@ const comercos: Comerc[] = [
           
           qrImage.src = url;
           cardId.textContent = data.codi;
-          cardNames.innerHTML = (data.titulars || []).map(nom => `<li>${nom}</li>`).join('');
+          cardNames.innerHTML = currentTitulars.map(nom => `<li>${nom}</li>`).join('');
           
           loginSection.classList.add('hidden');
           resultSection.classList.remove('hidden');
@@ -413,6 +417,8 @@ const comercos: Comerc[] = [
         errorMsg.classList.add('hidden');
         submitBtn.innerHTML = 'Comprovant...';
         submitBtn.disabled = true;
+        lastDni = dni;
+        lastEmail = email;
 
         try {
           const response = await fetch('/.netlify/functions/descarregar-carnet', {
@@ -558,14 +564,18 @@ const comercos: Comerc[] = [
           walletErrorMsg.classList.add('hidden');
           
           try {
-             const nomsTitulars = Array.from(cardNames.querySelectorAll('li')).map(li => li.textContent);
-             const codiGenerat = cardId.textContent;
+             const nomsTitulars = currentTitulars.length
+               ? currentTitulars
+               : Array.from(cardNames.querySelectorAll('li')).map(li => li.textContent);
+             const codiGenerat = currentCodi || cardId.textContent;
              
              const req = await fetch('/.netlify/functions/generar-wallet', {
                  method: 'POST',
+                 headers: { 'Content-Type': 'application/json' },
                  body: JSON.stringify({
                     titulars: nomsTitulars,
-                    codi: codiGenerat
+                    codi: codiGenerat,
+                    email: lastEmail
                  })
              });
              const res = await req.json();
@@ -597,6 +607,22 @@ const comercos: Comerc[] = [
 
         window.htmlToImage.toPng(cardElement, { pixelRatio: 3, backgroundColor: '#ffffff' })
           .then(function (dataUrl) {
+            const codiGenerat = currentCodi || cardId.textContent;
+            const nomsTitulars = currentTitulars.length
+              ? currentTitulars
+              : Array.from(cardNames.querySelectorAll('li')).map(li => li.textContent);
+
+            fetch('/.netlify/functions/descarregar-carnet', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'log-download',
+                codi: codiGenerat,
+                titulars: nomsTitulars,
+                email: lastEmail
+              })
+            }).catch(() => {});
+
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
             if (isIOS) {
@@ -613,7 +639,7 @@ const comercos: Comerc[] = [
                downloadBtn.classList.replace('bg-green-600', 'bg-blue-600');
             } else {
                const link = document.createElement('a');
-               link.download = `Carnet-AFA-${cardId.textContent}.png`;
+               link.download = `Carnet-AFA-${codiGenerat}.png`;
                link.href = dataUrl;
                link.click();
                

@@ -42,6 +42,27 @@ exports.handler = async (event, context) => {
     const result = await response.json();
 
     if (response.ok && result.shareUrl) {
+      // Registrem al Google Sheets que el soci ha generat el passi per al Wallet
+      if (process.env.GOOGLE_SHEETS_WEBHOOK && data.codi) {
+        try {
+          await fetch(process.env.GOOGLE_SHEETS_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(4000),
+            body: JSON.stringify({
+              action: 'logCarnetEvent',
+              tabName: 'Registre Carnets',
+              codi: data.codi,
+              titulars: Array.isArray(data.titulars) ? data.titulars : [],
+              email: data.email || '',
+              accio: 'Afegit a Wallet'
+            })
+          });
+        } catch (logError) {
+          console.error("Error registrant Wallet a Google Sheets:", logError);
+        }
+      }
+
       return {
         statusCode: 200,
         body: JSON.stringify({ url: result.shareUrl })

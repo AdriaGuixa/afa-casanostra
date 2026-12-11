@@ -54,6 +54,37 @@ function doPost(e) {
     }
   }
 
+  // ACCIÓ: Registrar generació/ús del carnet de soci en una pestanya privada
+  if (payload.action === "logCarnetEvent") {
+    var logTabName = payload.tabName || "Registre Carnets";
+    var logSheet = sheet.getSheetByName(logTabName);
+    if (!logSheet) {
+      logSheet = sheet.insertSheet(logTabName);
+    }
+
+    if (logSheet.getLastRow() === 0) {
+      var logHeaders = ["Data i Hora", "Codi Soci", "Titulars", "Correu", "Acció"];
+      logSheet.appendRow(logHeaders);
+      logSheet.getRange(1, 1, 1, logHeaders.length).setFontWeight("bold").setBackground("#f3f4f6");
+      logSheet.setFrozenRows(1);
+    }
+
+    var titularsText = Array.isArray(payload.titulars)
+      ? payload.titulars.join(" / ")
+      : String(payload.titulars || "");
+
+    logSheet.appendRow([
+      new Date(),
+      String(payload.codi || "").trim(),
+      titularsText,
+      String(payload.email || "").trim().toLowerCase(),
+      String(payload.accio || "Carnet generat").trim()
+    ]);
+
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", logged: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
   var formName = payload.formName || "Formulari General";
   var dades = payload.dades || {};
   var totalPagat = payload.totalPagat || "0";

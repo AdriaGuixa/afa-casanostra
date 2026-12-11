@@ -193,6 +193,27 @@ function parseCsvLine(line) {
   return result;
 }
 
+async function logCarnetEvent({ codi, titulars, email, accio }) {
+  if (!process.env.GOOGLE_SHEETS_WEBHOOK || !codi) return;
+  try {
+    await fetch(process.env.GOOGLE_SHEETS_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(4000),
+      body: JSON.stringify({
+        action: 'logCarnetEvent',
+        tabName: 'Registre Carnets',
+        codi,
+        titulars: Array.isArray(titulars) ? titulars : [],
+        email: email || '',
+        accio: accio || 'Carnet generat'
+      })
+    });
+  } catch (err) {
+    console.error("Error registrant esdeveniment de carnet a Google Sheets:", err);
+  }
+}
+
 exports.handler = async function (event, context) {
   let body = {};
   if (event.httpMethod === 'POST' && event.body) {
@@ -204,6 +225,25 @@ exports.handler = async function (event, context) {
   }
 
   const action = body.action || (event.queryStringParameters && event.queryStringParameters.action) || 'check-or-download';
+
+  // ----------------------------------------------------
+  // ACCIÓ 3: REGISTRAR DESCÀRREGA D'IMATGE DEL CARNET
+  // ----------------------------------------------------
+  if (action === 'log-download') {
+    if (body.codi) {
+      await logCarnetEvent({
+        codi: body.codi,
+        titulars: body.titulars || [],
+        email: body.email || '',
+        accio: 'Imatge descarregada'
+      });
+    }
+    return {
+      statusCode: 200,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ok: true })
+    };
+  }
 
   // ----------------------------------------------------
   // ACCIÓ 2: VERIFICAR CODI OTP I DESAR A GOOGLE SHEETS
@@ -232,12 +272,22 @@ exports.handler = async function (event, context) {
 
     const payload = verification.payload;
 
-    // Desem el correu a Google Sheets mitjançant el webhook d'Apps Script
+    // Desem el correu a Google Sheets i registrem la generació del carnet en paral·lel
+    const tasks = [
+      logCarnetEvent({
+        codi: payload.codi,
+        titulars: payload.titulars || [],
+        email: payload.email,
+        accio: 'Carnet generat (correu verificat)'
+      })
+    ];
+
     if (process.env.GOOGLE_SHEETS_WEBHOOK) {
-      try {
-        await fetch(process.env.GOOGLE_SHEETS_WEBHOOK, {
+      tasks.push(
+        fetch(process.env.GOOGLE_SHEETS_WEBHOOK, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(5000),
           body: JSON.stringify({
             action: 'updateMemberEmail',
             tabName: 'Any Actual',
@@ -246,11 +296,13 @@ exports.handler = async function (event, context) {
             dni: payload.dni,
             email: payload.email
           })
-        });
-      } catch (sheetsError) {
-        console.error("Error al persistir el correu a Google Sheets:", sheetsError);
-      }
+        }).catch((sheetsError) => {
+          console.error("Error al persistir el correu a Google Sheets:", sheetsError);
+        })
+      );
     }
+
+    await Promise.allSettled(tasks);
 
     return {
       statusCode: 200,
@@ -372,7 +424,14 @@ exports.handler = async function (event, context) {
     // 2. Si el membre ja té un correu registrat
     if (existingMemberEmail !== '') {
       if (inputEmail === existingMemberEmail) {
-        // Coincideix exactament: accés concedit directament
+        // Coincideix exactament: registrem l'accés i concedim el carnet
+        await logCarnetEvent({
+          codi: foundCodi,
+          titulars: titulars,
+          email: inputEmail,
+          accio: 'Carnet generat'
+        });
+
         return {
           statusCode: 200,
           headers: { "Content-Type": "application/json" },
