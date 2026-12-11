@@ -1,5 +1,118 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+interface Comerc {
+  nom: string;
+  icona: string;
+  badge: string;
+  variant?: 'default' | 'accent' | 'soon';
+  resum: string;
+  nota?: string;
+  detallsLabel?: string;
+  detalls?: string[];
+  tags?: string[];
+  detallsNota?: string;
+}
+
+const comercos: Comerc[] = [
+  {
+    nom: 'Cleance Home Bugaderia',
+    icona: '🧺',
+    badge: '10% dto.',
+    resum: '10% de descompte en tintoreria, roba de la llar i cosmètica i detergents naturals.',
+    detallsLabel: 'Veure tots els detalls',
+    detalls: [
+      '10% en tintoreria: abrics, vestits, jaquetes i altres peces de cura especial.',
+      '10% en roba de la llar: edredons, mantes, fundes i altres tèxtils.',
+      '10% en cosmètica i detergents naturals disponibles a la botiga.',
+    ],
+    detallsNota:
+      "També disposen de detergents amb sistema de reompliment d'envasos reutilitzables per fomentar un consum més responsable i reduir residus.",
+  },
+  {
+    nom: 'Comalat Dona',
+    icona: '👗',
+    badge: '5% – 10% dto.',
+    resum: '5% de descompte en compres de temporada superiors a 100 € i 10% si superen els 500 €.',
+  },
+  {
+    nom: 'Drac de Paper',
+    icona: '📚',
+    badge: '10% dto.',
+    resum: '10% de descompte en material escolar durant tot el curs.',
+    nota: 'Vàlid per a compres iguals o superiors a 20 €.',
+  },
+  {
+    nom: 'Bombolles a granel',
+    icona: '🫧',
+    badge: '10% dto.',
+    resum: "10% de descompte per als socis i sòcies de l'AFA.",
+  },
+  {
+    nom: 'Audio Banyoles',
+    icona: '🎧',
+    badge: '5 € / 10% dto.',
+    resum: "5 € en taps de natació a mida i 10% en adaptació d'audífons.",
+    detallsLabel: 'Veure tots els detalls',
+    detalls: [
+      '5 € de descompte en taps de natació fets a mida per a infants o adults que han patit o pateixen otitis i/o tinguin els timpans perforats.',
+      "10% de descompte en adaptació d'audífons.",
+    ],
+  },
+  {
+    nom: 'Pòdium Banyoles',
+    icona: '👟',
+    badge: '3 € / 10% acum.',
+    resum: '3 € de descompte en dessuadores i 10% acumulat a la targeta client en altres compres.',
+    detallsLabel: 'Veure condicions',
+    detalls: [
+      '3 € de descompte en les dessuadores.',
+      "10% del valor de la compra acumulat a la targeta client en qualsevol altra compra de material (excepte material d'escola i articles d'oferta o rebaixa).",
+    ],
+  },
+  {
+    nom: 'Armonia',
+    icona: '✨',
+    badge: 'Preus especials',
+    variant: 'accent',
+    resum: "Preus especials i descomptes en tractaments i productes per als socis de l'AFA.",
+  },
+  {
+    nom: 'IJ Salut',
+    icona: '🩺',
+    badge: '10% dto.',
+    resum: '10% de descompte en tots els seus serveis de salut i benestar.',
+    detallsLabel: 'Veure les 12 especialitats',
+    tags: [
+      'Medicina general',
+      'Revisió carnet de conduir',
+      'Certificats mèdics',
+      'Osteopatia',
+      'Fisioteràpia',
+      'Podologia',
+      'Logopèdia',
+      'Psicologia infantil',
+      'Psicologia',
+      'Nutrició i dietètica',
+      'Acupuntura',
+      'Homeopatia',
+    ],
+  },
+  {
+    nom: 'Comercial Porqueres',
+    icona: '🏠',
+    badge: '15% dto.',
+    resum: '15% de descompte en les vostres compres.',
+    nota: 'Excepte productes de neteja i electrodomèstics.',
+  },
+  {
+    nom: 'Òptica Millent',
+    icona: '👓',
+    badge: 'Properament',
+    variant: 'soon',
+    resum: "Nous avantatges per a les famílies de l'AFA disponibles properament.",
+  },
+];
 ---
 
 <Layout title="El Meu Carnet">
@@ -138,44 +251,104 @@ import Layout from '../layouts/Layout.astro';
     </div>
 
     <!-- Secció Comerços Col·laboradors -->
-    <div class="max-w-3xl w-full mt-12 bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
-      <div class="text-center mb-6">
+    <section class="max-w-4xl w-full mt-12 bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+      <div class="text-center mb-8">
         <span class="inline-block bg-brand-light/15 text-brand-blue text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
           Avantatges per a Socis
         </span>
-        <h2 class="text-2xl font-bold text-brand-blue">Comerços Col·laboradors</h2>
-        <p class="text-slate-600 text-sm mt-1">
+        <h2 class="text-2xl sm:text-3xl font-bold text-brand-blue">Comerços Col·laboradors</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl mx-auto">
           Presenta el teu carnet digital de l'AFA en aquests establiments locals per gaudir de promocions i descomptes exclusius:
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-xl">🧺</span>
-          <span class="font-semibold text-slate-800 text-sm">Cleance Home Bugaderia</span>
-        </div>
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-xl">👗</span>
-          <span class="font-semibold text-slate-800 text-sm">Comalat Dona</span>
-        </div>
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-xl">📚</span>
-          <span class="font-semibold text-slate-800 text-sm">Drac de Paper</span>
-        </div>
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-xl">🫧</span>
-          <span class="font-semibold text-slate-800 text-sm">Bombolles a granel</span>
-        </div>
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-xl">🎧</span>
-          <span class="font-semibold text-slate-800 text-sm">Audio Banyoles</span>
-        </div>
-        <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span class="text-xl">👟</span>
-          <span class="font-semibold text-slate-800 text-sm">Pòdium</span>
-        </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        {comercos.map((comerc) => {
+          const isSoon = comerc.variant === 'soon';
+          const badgeClass = isSoon
+            ? 'bg-slate-200 text-slate-600'
+            : comerc.variant === 'accent'
+              ? 'bg-amber-100 text-amber-800'
+              : 'bg-brand-blue/10 text-brand-blue';
+          const hasDetails = Boolean(comerc.detalls?.length || comerc.tags?.length);
+
+          return (
+            <article
+              class={`rounded-xl p-5 border transition ${
+                isSoon
+                  ? 'bg-slate-50/60 border-dashed border-slate-300'
+                  : 'bg-slate-50 border-slate-200/80 hover:border-brand-light/60 hover:bg-white hover:shadow-sm'
+              }`}
+            >
+              <div class="flex items-start justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-2xl leading-none shrink-0" aria-hidden="true">{comerc.icona}</span>
+                  <h3 class={`font-bold text-base leading-snug ${isSoon ? 'text-slate-600' : 'text-slate-900'}`}>
+                    {comerc.nom}
+                  </h3>
+                </div>
+                <span class={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${badgeClass}`}>
+                  {comerc.badge}
+                </span>
+              </div>
+
+              <p class={`text-sm leading-relaxed ${isSoon ? 'text-slate-500 italic' : 'text-slate-600'}`}>
+                {comerc.resum}
+              </p>
+
+              {comerc.nota && (
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                  * {comerc.nota}
+                </p>
+              )}
+
+              {hasDetails && (
+                <details class="group mt-3 pt-3 border-t border-slate-200/80">
+                  <summary class="list-none [&::-webkit-details-marker]:hidden cursor-pointer select-none inline-flex items-center gap-1.5 text-xs font-semibold text-brand-blue hover:text-brand-light transition">
+                    <span>{comerc.detallsLabel || 'Veure tots els detalls'}</span>
+                    <svg
+                      class="w-3.5 h-3.5 transition-transform duration-200 group-open:rotate-180"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </summary>
+
+                  <div class="mt-3 space-y-2.5">
+                    {comerc.detalls && (
+                      <ul class="space-y-1.5 text-xs sm:text-sm text-slate-600 list-disc pl-4 leading-relaxed">
+                        {comerc.detalls.map((item) => (
+                          <li>{item}</li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {comerc.tags && (
+                      <div class="flex flex-wrap gap-1.5">
+                        {comerc.tags.map((tag) => (
+                          <span class="bg-white border border-slate-200 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-full">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {comerc.detallsNota && (
+                      <p class="text-xs text-slate-500 bg-white border border-slate-200/80 rounded-lg p-2.5 leading-relaxed">
+                        ♻️ {comerc.detallsNota}
+                      </p>
+                    )}
+                  </div>
+                </details>
+              )}
+            </article>
+          );
+        })}
       </div>
-    </div>
+    </section>
   </div>
 
   <script>
